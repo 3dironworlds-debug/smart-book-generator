@@ -51,6 +51,6 @@ with sync_playwright() as pw:
         print(f'PASS: {lang} output, {ui} interface, connection, streaming, both export blobs')
     page.locator('#topic').fill('');page.locator('#customPrompt').fill('Write a small example');page.locator('#language').select_option('en');page.evaluate("state.lang='en';state.requests=[]");page.locator('#generateBtn').click();page.locator('#statusText.success').wait_for(timeout=5000);assert page.evaluate('state.requests.length')==1;print('PASS: custom-only mode')
     page.evaluate('state.empty=true');page.locator('#generateBtn').click();page.locator('#statusText.error').wait_for(timeout=5000);assert page.locator('#downloadHtmlBtn').is_disabled();print('PASS: empty response rejected')
-    page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth');assert page.locator('a[href="fa.html"]').count()==1;print('PASS: mobile layout and language link present')
+    page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth');assert page.locator('a[data-ui-lang="fa"]').count()==1;print('PASS: mobile layout and language link present')
     assert not errors, errors
     browser.close()

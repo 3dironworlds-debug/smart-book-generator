@@ -20,7 +20,7 @@ A lightweight, bilingual browser application by **Iron Crow** for drafting long-
 
 ## Screenshots
 
-Actual application screens captured in Chromium using synthetic test responses. They do not demonstrate the quality of a real model.
+Actual application screens captured in Chromium for v1.0.0 using synthetic test responses. They do not demonstrate the quality of a real model.
 
 | English interface | Persian interface |
 | --- | --- |
@@ -52,7 +52,7 @@ Actual application screens captured in Chromium using synthetic test responses. 
 4. Open [http://127.0.0.1:5500/](http://127.0.0.1:5500/) in your browser. Choose **English** or **فارسی** at the top. Set the model URL to `http://localhost:8080` (a trailing `/v1` is also accepted) and select **Test connection**.
 5. Enter a topic and configure the chapter count, sections, output language and page target. Set a realistic per-request token limit for your model. Select **Generate book**; export the result as HTML or Markdown.
 
-A topic triggers outline + chapter generation; a custom prompt alongside a topic adds instructions to that workflow. A custom prompt without a topic triggers one model request. Clicking the language link reloads the page; export any current book before switching interfaces.
+A topic triggers outline + chapter generation; a custom prompt alongside a topic adds instructions to that workflow. A custom prompt without a topic triggers one model request. The language links remember the interface preference separately from the book output language. Opening the main URL restores the saved selection when storage is available. Switching reloads the page; if an unsaved draft or generation is present, the app requests confirmation. Export any current book before switching.
 
 ## How it works
 
@@ -70,6 +70,7 @@ flowchart LR
 | File | Responsibility |
 | --- | --- |
 | `index.html`, `fa.html` | English and Persian interfaces |
+| `interface-language.js` | Interface language preference and page selection |
 | `app.js` | Generation state, outline fallback, rendering and export |
 | `api.js` | Connection check, prompts, HTTP streaming and cancellation |
 | `locales.js` | English/Persian/Arabic output labels |
@@ -94,9 +95,10 @@ Optional Chromium smoke test (uses in-memory application assets and mocked respo
 python -m pip install playwright
 python -m playwright install chromium
 python tests/browser_smoke.py
+python tests/language_browser.py
 ```
 
-To regenerate screenshots, add `--screenshots`. Set `CHROMIUM_PATH` to an installed Chromium executable if necessary. The GitHub Actions workflow runs syntax checks and Node tests on pushes and pull requests.
+Verification for v1.0.1: 22 Node tests passed (12 original and 10 new), and JavaScript syntax checks passed. Browser execution was blocked in the update environment by a missing Chromium executable; the actual navigation and generation smoke tests still need to run in a compatible browser. Existing screenshots are from v1.0.0. To regenerate screenshots, add `--screenshots` to `browser_smoke.py`. Set `CHROMIUM_PATH` to an installed Chromium executable if necessary. The GitHub Actions workflow runs syntax checks and Node tests on pushes and pull requests.
 
 ## Privacy and safety
 
@@ -108,8 +110,31 @@ The frontend contains no analytics, third-party scripts or built-in cloud provid
 - Page and word targets are approximate. The app requests complete chapters but cannot guarantee length, correctness, absence of hallucinations, or that a model will obey every instruction. A token cap may truncate a chapter. Outline fallbacks can supply generic chapter/section titles.
 - There is no automatic manuscript save/resume, persistent conversation, PDF/EPUB generation, citation verification, or support for authenticated inference servers in this release.
 - The Markdown renderer supports a subset of Markdown, not the complete CommonMark specification.
-- The browser harness validates the interface and export blob contents with mock responses. Real llama.cpp inference and Windows launch/publish scripts must be verified on the owner's machine.
+- The browser harness is designed to validate the interface and export blob contents with mock responses. Technical messages returned directly by a model server or browser may retain their original language. Real llama.cpp inference and Windows launch/publish scripts must be verified on the owner's machine.
 
 ## Contributing and license
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Released under the [MIT License](LICENSE).
+
+
+## About the Creator & AI-Assisted Development
+
+**Iron Crow — Unity Game Developer & AI-Assisted Project Engineer**
+
+My primary professional specialization is game development in Unity.
+
+I engineered this project: its concept, functional requirements, workflows, design decisions, feature roadmap, and overall direction.
+
+Coding and software implementation were carried out with the assistance of OpenAI's GPT models (ChatGPT), under my direction.
+
+All the software projects in my GitHub portfolio are AI-assisted creations.
+
+My goal is to demonstrate how human creativity, project engineering, game development experience, and artificial intelligence can work together to create practical, innovative, and accessible software.
+
+**Project Engineering & Direction:** Iron Crow
+
+**Primary Specialization:** Unity Game Development
+
+**Coding & Implementation Assistance:** OpenAI GPT / ChatGPT
+
+**Human Engineering × Artificial Intelligence**

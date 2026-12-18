@@ -2,6 +2,7 @@
  * API helper for OpenAI-compatible llama.cpp servers.
  * Works with /v1/chat/completions streaming responses.
  */
+const apiUi = (fa, en) => globalThis.document?.documentElement.lang === 'fa' ? fa : en;
 const API = {
     config: {
         serverUrl: 'http://localhost:8080',
@@ -44,7 +45,7 @@ const API = {
         } = options;
 
         if (!prompt || !String(prompt).trim()) {
-            throw new Error('Prompt is empty.');
+            throw new Error(apiUi('پرامپت خالی است.', 'Prompt is empty.'));
         }
 
         const controller = new AbortController();
@@ -69,7 +70,7 @@ const API = {
 
             if (!response.ok) {
                 const details = await this.safeReadText(response);
-                throw new Error(`Server error ${response.status}: ${details || response.statusText}`);
+                throw new Error(apiUi(`خطای سرور ${response.status}: ${details || response.statusText}`, `Server error ${response.status}: ${details || response.statusText}`));
             }
 
             if (!response.body || (response.headers.get('content-type') || '').includes('application/json')) {
@@ -82,7 +83,7 @@ const API = {
             return await this.readStream(response, onChunk, linkedSignal);
         } catch (error) {
             if (error.name === 'AbortError') {
-                throw new Error(signal?.aborted ? 'Generation cancelled.' : 'Model request timed out.');
+                throw new Error(signal?.aborted ? apiUi('تولید لغو شد.', 'Generation cancelled.') : apiUi('مهلت درخواست مدل پایان یافت.', 'Model request timed out.'));
             }
             throw error;
         } finally {

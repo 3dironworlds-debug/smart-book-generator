@@ -1,1 +1,14 @@
-{"name":"smart-book-generator","version":"1.0.0","private":true,"type":"module","description":"Bilingual browser interface for local AI-assisted book generation","scripts":{"test":"node --test tests/*.test.js","check":"node --check app.js && node --check api.js && node --check locales.js && node --check atoms.js"},"engines":{"node":">=20"}}
+{
+  "name": "smart-book-generator",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Bilingual browser interface for local AI-assisted book generation",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node --check app.js && node --check api.js && node --check locales.js && node --check atoms.js && node --check interface-language.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

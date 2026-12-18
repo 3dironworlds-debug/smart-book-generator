@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 — localization maintenance
+
+- Persist interface language independently from book output language, while preserving direct Persian access.
+- Confirm switching if a draft or generation is present; do not persist private draft text.
+- Localize Persian interface settings, built-in API error messages and exported copy controls in all three output languages.
+- Add 10 unit/regression tests and an HTTP navigation browser test. All 22 Node tests passed; the browser test requires a working Chromium installation.
+- Document the creator and AI assistance in both languages and retain the prior real screenshots with version disclosure.
+
 ## 1.0.0 — bilingual publication candidate
 
 - Added English UI and preserved Persian UI with shared JavaScript and styles.

@@ -17,7 +17,7 @@ class MarkdownRenderer {
         return this.escapeHTML(value).replace(/`/g, '&#096;');
     }
 
-    static render(markdown) {
+    static render(markdown, language = globalThis.document?.documentElement.lang || 'en') {
         const md = String(markdown || '').replace(/\r\n/g, '\n');
         const blocks = [];
         const protectedMd = md.replace(/```([^\n`]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
@@ -98,7 +98,7 @@ class MarkdownRenderer {
                 flushParagraph();
                 flushList();
                 const block = blocks[Number(codeMatch[1])];
-                html += this.renderCodeBlock(block);
+                html += this.renderCodeBlock(block, language);
                 continue;
             }
 
@@ -152,10 +152,10 @@ class MarkdownRenderer {
 
         flushParagraph();
         flushList();
-        return html || `<p>${ui('هنوز محتوایی تولید نشده است.', 'No content has been generated yet.')}</p>`;
+        return html || `<p>${labels(language).empty}</p>`;
     }
 
-    static renderCodeBlock(block) {
+    static renderCodeBlock(block, language) {
         const lang = this.escapeAttr(block?.lang || 'text');
         const code = this.escapeHTML(block?.code || '');
         const attrCode = this.escapeAttr(block?.code || '');
@@ -163,7 +163,7 @@ class MarkdownRenderer {
             `<div class="code-block" data-code="${attrCode}">`,
             '<div class="code-header">',
             `<span class="code-lang">${lang}</span>`,
-            `<button class="copy-btn" type="button">${ui('📋 کپی','📋 Copy')}</button>`,
+            `<button class="copy-btn" type="button">${labels(language).copy}</button>`,
             '</div>',
             `<pre dir="ltr"><code class="language-${lang}">${code}</code></pre>`,
             '</div>\n'
@@ -223,6 +223,10 @@ class BookGenerator {
         this.elements.downloadMdBtn.addEventListener('click', () => this.downloadMarkdown());
         this.elements.testConnectionBtn.addEventListener('click', () => this.testConnection());
 
+        for (const link of document.querySelectorAll('[data-ui-lang]')) {
+            link.addEventListener('click', event => this.handleLanguageSwitch(event, link.dataset.uiLang));
+        }
+
         const savedFields = ['serverUrl', 'temperature', 'maxTokens', 'language', 'bookType', 'level', 'chapters', 'sections', 'pages'];
         for (const field of savedFields) {
             this.elements[field].addEventListener('change', () => this.saveSettings());
@@ -233,6 +237,25 @@ class BookGenerator {
             if (!button) return;
             this.copyCode(button);
         });
+    }
+
+    handleLanguageSwitch(event, language) {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        if (language === document.documentElement.lang) {
+            event.preventDefault();
+            return;
+        }
+        const hasDraft = this.isGenerating || Boolean(this.currentMarkdown.trim() || this.elements.topic.value.trim() || this.elements.customPrompt.value.trim());
+        if (hasDraft && !window.confirm(ui(
+            'تغییر زبان این صفحه را دوباره بارگذاری می‌کند و پیش‌نویس ذخیره‌نشده یا تولید جاری از دست می‌رود. ادامه می‌دهید؟',
+            'Switching languages reloads the page and discards unsaved drafts or active generation. Continue?'
+        ))) {
+            event.preventDefault();
+            return;
+        }
+        // Preserve the selected output language and numeric settings, not private draft text.
+        this.saveSettings();
+        if (this.isGenerating) this.controller?.abort();
     }
 
     readSettings() {
@@ -711,7 +734,7 @@ class BookGenerator {
 
     generateFullHTML(markdown, title) {
         const safeTitle = MarkdownRenderer.escapeHTML(title || labels(this.bookLanguage).generated);
-        const rendered = MarkdownRenderer.render(markdown);
+        const rendered = MarkdownRenderer.render(markdown, this.bookLanguage);
         const date = new Date().toLocaleDateString(localeFor(this.bookLanguage));
 
         return `<!DOCTYPE html>
@@ -758,11 +781,14 @@ class BookGenerator {
             var button = event.target.closest('.copy-btn');
             if (!button) return;
             var code = button.closest('.code-block').querySelector('code').textContent;
-            navigator.clipboard.writeText(code).then(function () {
-                var old = button.textContent;
-                button.textContent = '✓ copied';
-                setTimeout(function () { button.textContent = old; }, 1500);
-            });
+            var old = button.textContent;
+            var copied = ${JSON.stringify(labels(this.bookLanguage).copied)};
+            var failed = ${JSON.stringify(labels(this.bookLanguage).copyFailed)};
+            Promise.resolve().then(function () {
+                if (!navigator.clipboard) throw new Error('Clipboard unavailable');
+                return navigator.clipboard.writeText(code);
+            }).then(function () { button.textContent = copied; }, function () { button.textContent = failed; })
+              .finally(function () { setTimeout(function () { button.textContent = old; }, 1500); });
         });
     </script>
 </body>

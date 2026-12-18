@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>تولید کتاب هوشمند</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="atomsCanvas" aria-hidden="true"></canvas>
+
+    <div class="container">
+        <header class="hero">
+            <div>
+                <h1>📚 تولید کتاب هوشمند</h1>
+                <p class="subtitle">تولید فصل‌به‌فصل کتاب با Llama / llama.cpp روی سیستم محلی</p>
+            </div>
+            <nav class="locale-nav" aria-label="Interface language"><a href="index.html" lang="en">English</a><a href="fa.html" lang="fa" aria-current="page">فارسی</a></nav>
+            <span id="statusText" class="status-badge idle">آماده</span>
+        </header>
+
+        <main>
+            <section class="card settings-panel">
+                <h2>⚙️ تنظیمات کتاب</h2>
+
+                <div class="form-group">
+                    <label for="topic">موضوع کتاب</label>
+                    <input type="text" id="topic" autocomplete="off" placeholder="مثلاً: آموزش یونیتی برای ساخت بازی موبایل">
+                </div>
+
+                <div class="form-row three">
+                    <div class="form-group">
+                        <label for="chapters">تعداد فصل‌ها</label>
+                        <input type="number" id="chapters" min="1" max="30" value="5">
+                    </div>
+                    <div class="form-group">
+                        <label for="sections">بخش در هر فصل</label>
+                        <input type="number" id="sections" min="1" max="12" value="4">
+                    </div>
+                    <div class="form-group">
+                        <label for="pages">هدف تقریبی صفحات</label>
+                        <input type="number" id="pages" min="5" max="1000" value="50">
+                    </div>
+                </div>
+
+                <div class="form-row three">
+                    <div class="form-group">
+                        <label for="language">زبان خروجی</label>
+                        <select id="language">
+                            <option value="fa" selected>فارسی</option>
+                            <option value="en">English</option>
+                            <option value="ar">العربية</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookType">نوع کتاب</label>
+                        <select id="bookType">
+                            <option value="programming" selected>💻 برنامه‌نویسی / فنی</option>
+                            <option value="general">📖 عمومی / آموزشی</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="level">سطح مخاطب</label>
+                        <select id="level">
+                            <option value="beginner">مبتدی</option>
+                            <option value="intermediate" selected>متوسط</option>
+                            <option value="advanced">پیشرفته</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card prompt-panel">
+                <div class="section-title-row">
+                    <h2>✍️ پرامپت اختصاصی</h2>
+                    <span class="hint">خالی بماند، برنامه خودش پرامپت فصل‌به‌فصل می‌سازد.</span>
+                </div>
+                <textarea id="customPrompt" spellcheck="false" placeholder="در صورت نیاز پرامپت دلخواه را اینجا بنویسید. اگر موضوع کتاب را هم وارد کنید، این متن به عنوان دستور تکمیلی در تولید فصل‌ها استفاده می‌شود."></textarea>
+                <div class="button-row">
+                    <button id="generatePromptBtn" class="btn btn-secondary" type="button">🎯 ساخت پرامپت پیشنهادی</button>
+                    <button id="clearPromptBtn" class="btn btn-outline" type="button">🗑️ پاک کردن</button>
+                </div>
+            </section>
+
+            <section class="card server-panel">
+                <details open>
+                    <summary>🔧 تنظیمات سرور مدل</summary>
+                    <div class="form-row three settings-grid">
+                        <div class="form-group">
+                            <label for="serverUrl">آدرس سرور llama.cpp</label>
+                            <input type="text" id="serverUrl" value="http://localhost:8080" dir="ltr">
+                        </div>
+                        <div class="form-group">
+                            <label for="temperature">Temperature</label>
+                            <input type="number" id="temperature" min="0" max="2" step="0.05" value="0.35" dir="ltr">
+                        </div>
+                        <div class="form-group">
+                            <label for="maxTokens">Max tokens هر درخواست</label>
+                            <input type="number" id="maxTokens" min="512" max="131072" step="512" value="12000" dir="ltr">
+                        </div>
+                    </div>
+                    <div class="button-row compact">
+                        <button id="testConnectionBtn" class="btn btn-outline btn-small" type="button">🔗 تست اتصال</button>
+                        <span id="connectionStatus" class="connection-status"></span>
+                    </div>
+                </details>
+            </section>
+
+            <section class="card action-panel">
+                <div class="button-row action-buttons">
+                    <button id="generateBtn" class="btn btn-primary" type="button">🚀 شروع تولید کتاب</button>
+                    <button id="stopBtn" class="btn btn-danger" type="button" disabled>⏹ توقف</button>
+                    <button id="downloadHtmlBtn" class="btn btn-outline" type="button" disabled>⬇️ دانلود HTML</button>
+                    <button id="downloadMdBtn" class="btn btn-outline" type="button" disabled>⬇️ دانلود Markdown</button>
+                </div>
+            </section>
+
+            <section class="card status-panel">
+                <div class="status-header">
+                    <h2>📊 وضعیت تولید</h2>
+                    <span id="wordCount" class="counter">0 کلمه</span>
+                </div>
+
+                <div id="progressContainer" class="progress-container hidden">
+                    <div class="progress-info">
+                        <span id="progressText">در حال آماده‌سازی...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-bar" aria-hidden="true">
+                        <div id="progressFill" class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <div class="log-panel">
+                    <h3>گزارش</h3>
+                    <div id="logBox" class="log-box" role="log" aria-live="polite"></div>
+                </div>
+            </section>
+
+            <section id="previewContainer" class="card preview-container hidden">
+                <div class="status-header">
+                    <h2>👁️ پیش‌نمایش کتاب</h2>
+                    <span class="hint">پیش‌نمایش امن از Markdown تولیدی</span>
+                </div>
+                <article id="bookPreview" class="book-preview"></article>
+            </section>
+        </main>
+
+        <footer>
+            <p>خروجی در مرورگر دانلود می‌شود. اگر سرور محلی CORS را اجازه ندهد، llama.cpp را با گزینه مناسب CORS اجرا کنید.</p>
+        </footer>
+    </div>
+
+    <script src="atoms.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+</html>
